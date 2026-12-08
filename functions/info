@@ -47,6 +47,9 @@ temporal:info() {
         echo "    temporal-server-$service_name: Not running or does not exist"
     fi
 
+    echo "  Access: $(temporal_tunnel_hint)"
+    echo "          then http://localhost:8080, or: dokku temporal:cli $service_name <args>"
+
     local dokku_db_status
     dokku_db_status=$(dokku "$db_type_check":info "$service_name" --status 2>/dev/null)
     if [ $? -eq 0 ] && [ -n "$dokku_db_status" ]; then

@@ -14,6 +14,7 @@ temporal:help() {
     echo "  info <service>                Show Temporal service information"
     echo "  config:get <service> <key>    Read a service setting"
     echo "  config:set <service> <log-max-size|log-max-file> <value>  Set log rotation"
+    echo "  cli <service> [args...]       Run the Temporal CLI (e.g. workflow list); works via ssh dokku@<host>"
     echo "  list                          List all Temporal services"
     echo "  link <service> <app> [--namespace=<name>]           Link Temporal service to an app (default namespace: default)"
     echo "  unlink <service> <app>        Unlink Temporal service from an app"

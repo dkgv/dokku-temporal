@@ -43,7 +43,7 @@ temporal:config() {
         # Get access URLs
         echo "  Server Address: localhost:7233"
         echo "  Web UI: http://localhost:8080"
-        echo "    (Use SSH tunnel for remote access: ssh -L 8080:localhost:8080 user@server)"
+        echo "    (Remote access: $(temporal_tunnel_hint))"
     else
         echo "  Status: Stopped"
         echo "  Hint: Run 'dokku temporal:start $service_name' to start"
@@ -179,7 +179,7 @@ temporal:config:web-ui() {
     
     echo "Web UI Access:"
     echo "  Local: http://localhost:8080"
-    echo "  Remote: ssh -L 8080:localhost:8080 user@$(hostname)"
+    echo "  Remote: $(temporal_tunnel_hint)"
     echo "  Then browse to: http://localhost:8080"
 }
 

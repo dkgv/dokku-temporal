@@ -44,8 +44,9 @@ dokku temporal:namespace:create my-temporal production --retention=90d
 # Link to app
 dokku temporal:link my-temporal my-app --namespace=production
 
-# Access points:
-# - Server (gRPC): localhost:7233, Web UI: http://localhost:8080 (SSH tunnel when remote)
+# Access
+dokku temporal:info my-temporal              # prints the SSH tunnel command for the UI (localhost:8080)
+dokku temporal:cli my-temporal workflow list  # Temporal CLI, no tunnel needed
 ```
 
 ## Commands
@@ -59,6 +60,7 @@ upgrade <service> [--version=<version>]                        Upgrade Temporal 
 info <service>                  Show service information
 config:get <service> <key>      Read a service setting
 config:set <service> <log-max-size|log-max-file> <value>      Set Docker log rotation (default 50m x 3; applies on restart)
+cli <service> [args...]         Run the Temporal CLI in the server container (also via ssh dokku@<host> temporal:cli ...)
 list                            List all services
 link <service> <app> [--namespace=<name>]                      Link service to app (sets TEMPORAL_ADDRESS, TEMPORAL_NAMESPACE)
 unlink <service> <app>          Unlink service from app
@@ -74,7 +76,8 @@ destroy <service> [--force]     Destroy service
 Temporal has no auth, so the server (7233) and Web UI (8080) bind to `127.0.0.1` only (`TEMPORAL_BIND_ADDRESS`). Linked apps connect over `temporal-network`, not host ports. Docker-published ports bypass ufw, so never bind `0.0.0.0`.
 
 ```bash
-ssh -L 7233:localhost:7233 -L 8080:localhost:8080 user@your-server.com   # remote access via SSH tunnel
+ssh -N -L 8080:localhost:8080 -L 7233:localhost:7233 root@<host>   # UI + gRPC via tunnel (printed by start/info)
+ssh dokku@<host> temporal:cli <service> workflow list              # CLI without a tunnel
 ```
 
 ## Troubleshooting
@@ -87,11 +90,8 @@ dokku temporal:logs my-temporal  # Check Temporal logs
 
 **UI shows "Internal Error":**
 ```bash
-# For remote access, ensure SSH tunnel is active
-ssh -L 8080:localhost:8080 user@your-server.com
-
-# Then restart if needed
-dokku temporal:restart my-temporal
+dokku temporal:info my-temporal     # check the printed tunnel is running
+dokku temporal:restart my-temporal  # then restart if needed
 ```
 
 **Enable debug output:**

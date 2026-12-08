@@ -100,6 +100,16 @@ service_log_config_get() {
 }
 
 # Start a Temporal container with the service's log rotation settings.
+# Print the SSH tunnel command for reaching the UI and gRPC from a workstation.
+# Uses the address the current SSH session connected to, so it is copy-pasteable.
+temporal_tunnel_hint() {
+    local host user="${SUDO_USER:-${USER:-root}}"
+    host=$(echo "${SSH_CONNECTION:-}" | awk '{print $3}')
+    [[ -z "$host" ]] && host=$(hostname -f 2>/dev/null || hostname)
+    [[ "$user" == "dokku" ]] && user="root"
+    echo "ssh -N -L 8080:localhost:8080 -L 7233:localhost:7233 $user@$host"
+}
+
 temporal_docker_run() {
     local service_name="$1"
     shift
