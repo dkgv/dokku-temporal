@@ -12,6 +12,8 @@ temporal:help() {
     echo "  restart <service>             Restart Temporal service"
     echo "  upgrade <service> [--version=<version>]             Upgrade Temporal service to latest or specific version"
     echo "  info <service>                Show Temporal service information"
+    echo "  config:get <service> <key>    Read a service setting"
+    echo "  config:set <service> <log-max-size|log-max-file> <value>  Set log rotation"
     echo "  list                          List all Temporal services"
     echo "  link <service> <app> [--namespace=<name>]           Link Temporal service to an app (default namespace: default)"
     echo "  unlink <service> <app>        Unlink Temporal service from an app"

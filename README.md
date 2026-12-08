@@ -58,6 +58,8 @@ stop <service>                  Stop service
 restart <service>               Restart service
 upgrade <service> [--version=<version>]                        Upgrade Temporal to latest or specific version
 info <service>                  Show service information
+config:get <service> <key>      Read a service setting
+config:set <service> <log-max-size|log-max-file> <value>      Set Docker log rotation (default 50m x 3; applies on restart)
 list                            List all services
 link <service> <app> [--namespace=<name>]                      Link service to app (sets TEMPORAL_ADDRESS, TEMPORAL_NAMESPACE)
 unlink <service> <app>          Unlink service from app

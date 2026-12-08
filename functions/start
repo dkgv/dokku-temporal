@@ -299,7 +299,7 @@ temporal:start() {
     echo ""
 
     local docker_output
-    docker_output=$(docker run -d \
+    docker_output=$(temporal_docker_run "$service_name" \
         --name "$container_name" \
         --network "$temporal_network" \
         -p "7233:7233" \
@@ -332,24 +332,16 @@ temporal:start() {
                 docker rm "$ui_container_name" >/dev/null 2>&1 || true
             fi
             
-            # Get the Temporal server's internal IP for UI connection
-            local temporal_server_ip
-            temporal_server_ip=$(docker inspect "$container_name" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' 2>/dev/null)
-            
-            if [ -z "$temporal_server_ip" ]; then
-                echo "⚠ Could not determine Temporal server IP, using container name fallback"
-                temporal_server_ip="$container_name"
-            else
-                echo "✓ Temporal server IP: $temporal_server_ip"
-            fi
+            # Use the Temporal server container name for UI connection (resolved via Docker DNS)
+            local temporal_server_address="$container_name:7233"
             
             # Start Temporal UI container
             local ui_docker_output
-            ui_docker_output=$(docker run -d \
+            ui_docker_output=$(temporal_docker_run "$service_name" \
                 --name "$ui_container_name" \
                 --network "$temporal_network" \
                 -p "8080:8080" \
-                -e "TEMPORAL_ADDRESS=$temporal_server_ip:7233" \
+                -e "TEMPORAL_ADDRESS=$temporal_server_address" \
                 -e "TEMPORAL_CORS_ORIGINS=http://localhost:8080" \
                 temporalio/ui:latest 2>&1)
             
@@ -357,7 +349,7 @@ temporal:start() {
             
             if [ $ui_docker_rc -eq 0 ]; then
                 echo "✓ Temporal UI started successfully"
-                echo "✓ UI connecting to Temporal server at: $temporal_server_ip:7233"
+                echo "✓ UI connecting to Temporal server at: $temporal_server_address"
                 
                 # Give UI a moment to start up
                 sleep 3
@@ -380,7 +372,7 @@ temporal:start() {
                 echo "  • Temporal Server (gRPC): localhost:7233"
                 echo ""
                 echo "You can try starting the UI manually:"
-                echo "  docker run -d --name temporal-ui-$service_name --network $temporal_network -p 8080:8080 -e TEMPORAL_ADDRESS=$temporal_server_ip:7233 temporalio/ui:latest"
+                echo "  docker run -d --name temporal-ui-$service_name --network $temporal_network -p 8080:8080 -e TEMPORAL_ADDRESS=$temporal_server_address temporalio/ui:latest"
                 echo ""
                 echo "Monitor startup progress with:"
                 echo "  dokku temporal:logs $service_name"
