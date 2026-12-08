@@ -45,8 +45,7 @@ dokku temporal:namespace:create my-temporal production --retention=90d
 dokku temporal:link my-temporal my-app --namespace=production
 
 # Access points:
-# - Server (gRPC): localhost:7233
-# - Web UI: http://localhost:8080 (local) or SSH tunnel (remote)
+# - Server (gRPC): localhost:7233, Web UI: http://localhost:8080 (SSH tunnel when remote)
 ```
 
 ## Commands
@@ -72,31 +71,11 @@ destroy <service> [--force]     Destroy service
 
 ## Security
 
-The Web UI is **localhost-only** for security. 
+Temporal has no auth, so the server (7233) and Web UI (8080) bind to `127.0.0.1` only (`TEMPORAL_BIND_ADDRESS`). Linked apps connect over `temporal-network`, not host ports. Docker-published ports bypass ufw, so never bind `0.0.0.0`.
 
-**Local development:** Direct access at `http://localhost:8080`
-
-**Remote server (VPS):** Use SSH tunnel:
 ```bash
-ssh -L 8080:localhost:8080 user@your-server.com
-# Then browse to http://localhost:8080
+ssh -L 7233:localhost:7233 -L 8080:localhost:8080 user@your-server.com   # remote access via SSH tunnel
 ```
-
-**Why this approach:**
-- Zero configuration (no passwords/certificates)
-- Maximum security (not accessible from internet)
-- Works with any Dokku deployment
-- Industry standard for admin interfaces
-
-## External Access
-
-**Temporal Server (for apps):** Can be accessed externally on port 7233
-```bash
-# Set up DNS: my-temporal.example.com → your-server-ip
-# Apps connect to: my-temporal.example.com:7233
-```
-
-**Web UI:** Localhost-only (use SSH tunnel)
 
 ## Troubleshooting
 
@@ -140,10 +119,10 @@ dokku temporal:upgrade prod-temporal --version=1.22.0
 - **Database:** PostgreSQL/MySQL container (via Dokku plugins) - can use existing database services
 - **Server:** Temporal server with auto-setup (`temporalio/auto-setup`)
 - **UI:** Web interface (`temporalio/ui`)
-- **Networking:** Automatic IP-based connectivity (works on bridge network)
+- **Networking:** Apps reach the server by container name on `temporal-network`
 
 Environment variables set on linked apps:
 ```
-TEMPORAL_ADDRESS=<server-ip>:7233
+TEMPORAL_ADDRESS=temporal-server-<service>:7233
 TEMPORAL_NAMESPACE=default  # or custom namespace via --namespace flag
 ```

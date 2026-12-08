@@ -14,5 +14,8 @@ PLUGIN_CONFIG_ROOT="$DOKKU_LIB_ROOT/config/temporal"
 export TEMPORAL_ROOT=${TEMPORAL_ROOT:="$DOKKU_LIB_ROOT/services/temporal"}
 export PLUGIN_DATA_ROOT=$TEMPORAL_ROOT
 
+# Host address for published ports; never 0.0.0.0 (Docker bypasses ufw)
+export TEMPORAL_BIND_ADDRESS=${TEMPORAL_BIND_ADDRESS:-127.0.0.1}
+
 # Plugin version
 PLUGIN_VERSION="$(cat "$PLUGIN_PATH/VERSION")"

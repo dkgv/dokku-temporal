@@ -302,9 +302,7 @@ temporal:start() {
     docker_output=$(temporal_docker_run "$service_name" \
         --name "$container_name" \
         --network "$temporal_network" \
-        -p "7233:7233" \
-        -p "7234:7234" \
-        -p "7235:7235" \
+        -p "$TEMPORAL_BIND_ADDRESS:7233:7233" \
         "${temporal_env_args[@]}" \
         temporalio/auto-setup:latest 2>&1)
     
@@ -340,7 +338,7 @@ temporal:start() {
             ui_docker_output=$(temporal_docker_run "$service_name" \
                 --name "$ui_container_name" \
                 --network "$temporal_network" \
-                -p "8080:8080" \
+                -p "$TEMPORAL_BIND_ADDRESS:8080:8080" \
                 -e "TEMPORAL_ADDRESS=$temporal_server_address" \
                 -e "TEMPORAL_CORS_ORIGINS=http://localhost:8080" \
                 temporalio/ui:latest 2>&1)
@@ -372,7 +370,7 @@ temporal:start() {
                 echo "  • Temporal Server (gRPC): localhost:7233"
                 echo ""
                 echo "You can try starting the UI manually:"
-                echo "  docker run -d --name temporal-ui-$service_name --network $temporal_network -p 8080:8080 -e TEMPORAL_ADDRESS=$temporal_server_address temporalio/ui:latest"
+                echo "  docker run -d --name temporal-ui-$service_name --network $temporal_network -p $TEMPORAL_BIND_ADDRESS:8080:8080 -e TEMPORAL_ADDRESS=$temporal_server_address temporalio/ui:latest"
                 echo ""
                 echo "Monitor startup progress with:"
                 echo "  dokku temporal:logs $service_name"
